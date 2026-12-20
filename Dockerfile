@@ -1,4 +1,4 @@
-FROM oven/bun:1-alpine AS builder
+FROM oven/bun:1-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS builder
 
 WORKDIR /app
 
@@ -10,13 +10,13 @@ COPY . .
 
 RUN bunx motia build
 
-FROM debian:bookworm-slim AS iii-installer
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS iii-installer
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://install.iii.dev/iii/main/install.sh | bash
 
-FROM oven/bun:1-alpine AS runner
+FROM oven/bun:1-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS runner
 
 ARG VERSION
 ARG BUILD_TIME
