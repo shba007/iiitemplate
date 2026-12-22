@@ -2,7 +2,6 @@
 
 ## v0.1.1
 
-
 ### 🚀 Enhancements
 
 - Initialize project with basic configuration and health check API ([12f3c32](https://github.com/shba007/iiitemplate/commit/12f3c32))
