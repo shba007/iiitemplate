@@ -1,10 +1,10 @@
-FROM oven/bun:1.2-alpine AS runner
+FROM oven/bun:1.4-alpine AS runner
 
 WORKDIR /app
 
-# Copy worker definition and install dependencies
-COPY workers/caller-worker/package.json ./
-RUN bun install
+# Copy worker definition and install dependencies deterministically
+COPY workers/caller-worker/package.json workers/caller-worker/bun.lock ./
+RUN bun install --frozen-lockfile
 
 # Copy worker source code
 COPY workers/caller-worker/ ./

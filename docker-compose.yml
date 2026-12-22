@@ -1,6 +1,6 @@
 services:
   engine:
-    image: iiidev/iii:latest
+    image: iiidev/iii:0.28.0
     restart: unless-stopped
     ports:
       - '49134:49134' # Engine WebSocket (SDK worker connections)

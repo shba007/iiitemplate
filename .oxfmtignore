@@ -16,7 +16,7 @@ bun.lock
 
 # Config files
 .oxlintrc.json
-oxfmtrc.json
+.oxfmtrc.json
 .oxfmtignore
 
 # Logs

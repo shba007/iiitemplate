@@ -7,5 +7,5 @@
   "tabWidth": 2,
   "useTabs": false,
   "endOfLine": "lf",
-  "ignorePatterns": [".oxlintrc.json", "oxfmtrc.json", ".oxfmtignore"]
+  "ignorePatterns": [".oxlintrc.json", ".oxfmtrc.json", ".oxfmtignore"]
 }
