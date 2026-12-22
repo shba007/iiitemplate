@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.1.2
+
+
+### 🏡 Chore
+
+- Apply code fixes [skip ci] ([67d3c0c](https://github.com/shba007/iiitemplate/commit/67d3c0c))
+
+### 🤖 CI
+
+- **cd:** Use github.actor for GHCR login and clarify GHCR-only push ([1285d74](https://github.com/shba007/iiitemplate/commit/1285d74))
+
+### ❤️ Contributors
+
+- Shba007 ([@shba007](https://github.com/shba007))
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.1.1
 
 ### 🚀 Enhancements
