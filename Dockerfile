@@ -1,35 +1,15 @@
-FROM oven/bun:1 AS builder
+FROM oven/bun:1.4-alpine AS runner
 
 WORKDIR /app
 
-COPY package.json bun.lock ./
+# Copy worker definition and install dependencies deterministically
+COPY workers/caller-worker/package.json workers/caller-worker/bun.lock ./
 RUN bun install --frozen-lockfile
 
-COPY . .
-RUN bun run build
-
-FROM iiidev/iii:0.10.0 AS iii-source
-
-FROM oven/bun:1 AS runner
-
-WORKDIR /app
-
-COPY --from=iii-source /app/iii /usr/local/bin/iii
-
-RUN chmod +x /usr/local/bin/iii
-
-COPY --from=builder /app/package.json .
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist ./dist
-COPY iii-config-production.yaml .
-
-ARG VERSION
-ARG BUILD_TIME
+# Copy worker source code
+COPY workers/caller-worker/ ./
 
 ENV NODE_ENV=production
-ENV MOTIA_APP_VERSION=$VERSION
-ENV MOTIA_APP_BUILD_TIME=$BUILD_TIME
+ENV III_URL=ws://engine:49134
 
-EXPOSE 3111 3112 49134
-
-CMD ["iii", "--config", "iii-config-production.yaml"]
+CMD ["bun", "run", "src/worker.ts"]

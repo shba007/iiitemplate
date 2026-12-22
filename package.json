@@ -1,47 +1,30 @@
 {
-  "name": "motiatemplate",
-  "version": "0.0.3",
-  "description": "Motia + Typescript Template",
-  "author": "Shirsendu Bairagi <shirsendu2001@gmail.com>",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shba007/motiatemplate.git"
-  },
-  "type": "module",
+  "name": "iii-template",
+  "version": "0.1.0",
   "private": true,
-  "engines": {
-    "node": "^22.11.0 || ^24.14.0",
-    "pnpm": "^9.15.0 || ^10.2.0 || ^11.0.0",
-    "bun": "^1.2.9"
-  },
-  "packageManager": "bun@1.3.14",
+  "description": "iii + TypeScript Worker Template",
+  "type": "module",
   "scripts": {
-    "prepare": "husky || true",
-    "dev": "sh -c \"iii-cli start -c iii-config.yaml & iii-cli console --enable-flow\"",
-    "detect": "gitleaks git --verbose",
-    "lint": "eslint . --fix",
-    "format": "prettier . --write",
-    "build": "motia build",
-    "start": "motia start",
-    "clean": "rm -rf .motia dist",
-    "docker:build": "docker build --build-arg VERSION=dev --build-arg BUILD_TIME=now -t motiatemplate:dev .",
-    "docker:start": "docker run --detach --name mmedia-dev --env-file .env.prod -p 3500:3000 motiatemplate:dev"
-  },
-  "dependencies": {
-    "motia": "^1.0.4-rc.1",
-    "ofetch": "^1.5.1",
-    "zod": "^4.4.3"
+    "dev": "iii",
+    "console": "iii console",
+    "worker:dev": "bun run --cwd workers/caller-worker dev",
+    "worker:build": "bun run --cwd workers/caller-worker build",
+    "lint": "oxlint . --fix",
+    "format": "oxfmt . --write --ignore-path=.oxfmtignore",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.0.1",
-    "@commitlint/config-conventional": "^21.0.1",
-    "@dotenvx/dotenvx": "^1.69.1",
-    "@types/bun": "^1.3.14",
-    "eslint": "^10.4.0",
-    "eslint-config-unjs": "^0.6.2",
-    "husky": "^9.1.7",
-    "prettier": "^3.8.3",
-    "typescript": "^6.0.3"
-  }
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "bun": ">=1.2.0",
+    "node": ">=22.0.0"
+  },
+  "packageManager": "bun@1.4.5"
 }
