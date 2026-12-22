@@ -18,7 +18,6 @@ concurrency:
 
 env:
   REPO: ${{ github.repository }}
-  USERNAME: ${{ vars.USERNAME }}
   VERSION: ${{ github.ref_name }}
 
 jobs:
@@ -67,10 +66,10 @@ jobs:
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
-          username: ${{ env.USERNAME }}
+          username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: ⚙️ Build and Upload to Registries
+      - name: ⚙️ Build and Push to GHCR
         id: push
         uses: docker/build-push-action@v7
         with:
