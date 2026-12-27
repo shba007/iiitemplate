@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.1.3
+
+[compare changes](https://github.com/shba007/iiitemplate/compare/v0.1.2...v0.1.3)
+
+### 🚀 Enhancements
+
+- Add Postman git-native workspace and update docker compose setup ([80c4ac3](https://github.com/shba007/iiitemplate/commit/80c4ac3))
+- Add Postman workspace and globals configuration files ([cec6e1c](https://github.com/shba007/iiitemplate/commit/cec6e1c))
+
+### 🏡 Chore
+
+- Update environment variable handling and add healthchecks in Docker Compose files ([6a9b980](https://github.com/shba007/iiitemplate/commit/6a9b980))
+- Apply code fixes [skip ci] ([7580e7d](https://github.com/shba007/iiitemplate/commit/7580e7d))
+- Apply repository migration and documentation rules ([eed1e04](https://github.com/shba007/iiitemplate/commit/eed1e04))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+- Shba007 ([@shba007](https://github.com/shba007))
+
 ## v0.1.2
 
 ### 🏡 Chore
