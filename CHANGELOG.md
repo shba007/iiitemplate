@@ -2,7 +2,6 @@
 
 ## v0.1.2
 
-
 ### 🏡 Chore
 
 - Apply code fixes [skip ci] ([67d3c0c](https://github.com/shba007/iiitemplate/commit/67d3c0c))
