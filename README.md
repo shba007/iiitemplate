@@ -23,7 +23,7 @@ A production-ready template for building and orchestrating distributed backend s
 - 🔌 **Decoupled Engine & Worker Model**: Zero coupling to HTTP framework internals; workers register endpoints dynamically over a dedicated WebSocket bridge.
 - 🌐 **HTTP & Inter-Worker RPC**: Expose external HTTP routes via `worker.observe('http::on-request', ...)` (`GET /health`, `POST /math/add`) that seamlessly delegate to internal worker functions via `worker.call()`.
 - 📊 **Out-of-the-Box Observability**: Integrated OpenTelemetry tracing and structured logging via `Logger` from `@iii-dev/helpers/observability`, with instant visualization in the iii Web Console.
-- 🐳 **Containerized & Production Ready**: Pre-configured `Dockerfile` and `docker-compose.yml` orchestrating the official `iiidev/iii:0.28.0` engine and worker services.
+- 🐳 **Containerized & Production Ready**: Pre-configured `Dockerfile`, `docker-compose.yml` (local build & test), and `docker-compose.prod.yml` (Docker Swarm) orchestrating the official `iiidev/iii:0.28.0` engine and worker services.
 - 🛠️ **Modern Developer Tooling**: Sub-millisecond linting and code formatting powered by `oxlint` and `oxfmt`, backed by Husky and conventional commit linting.
 
 ---
@@ -251,37 +251,44 @@ const logger = new Logger()
 
 ## Environment Variables
 
-| Variable       | Default (Local)        | Default (Docker)    | Description                                                   |
-| :------------- | :--------------------- | :------------------ | :------------------------------------------------------------ |
-| `III_URL`      | `ws://127.0.0.1:49134` | `ws://engine:49134` | Engine WebSocket endpoint for worker registration.            |
-| `NODE_ENV`     | `development`          | `production`        | Node environment indicator.                                   |
-| `HOSTNAME`     | Host OS name           | Container hostname  | Identifier returned in health check metadata (`api::health`). |
-| `OTEL_ENABLED` | `true`                 | `true`              | Toggles OpenTelemetry metric and trace collection.            |
+Copy `.env.example` to `.env` and fill in the values before running Docker Compose (no hardcoded defaults or `env_file:` are used in Compose files):
+
+```bash
+cp .env.example .env
+```
+
+| Variable       | Example (Local)        | Example (Docker / Swarm) | Description                                                   |
+| :------------- | :--------------------- | :----------------------- | :------------------------------------------------------------ |
+| `NODE_ENV`     | `development`          | `production`             | Node environment indicator.                                   |
+| `III_URL`      | `ws://127.0.0.1:49134` | `ws://engine:49134`      | Engine WebSocket endpoint for worker registration.            |
+| `HOSTNAME`     | Host OS name           | Container hostname       | Identifier returned in health check metadata (`api::health`). |
+| `OTEL_ENABLED` | `true`                 | `true`                   | Toggles OpenTelemetry metric and trace collection.            |
 
 ---
 
 ## Docker Deployment
 
-Deploy the entire stack (engine + worker) with Docker Compose:
+### Local Build & Test (`docker-compose.yml`)
 
 ```bash
-# Build container images
-bun run docker:build
+# Ensure .env is configured first
+cp .env.example .env
 
-# Launch services in detached mode
-bun run docker:up
-```
-
-Alternatively, use the Docker CLI directly:
-
-```bash
+# Build and launch services in detached mode
 docker compose up -d --build
 ```
 
-Verify service status and view container logs:
+Alternatively, use the package scripts:
 
 ```bash
-# Inspect container status
+bun run docker:build
+bun run docker:up
+```
+
+Verify both services reach `(healthy)` and smoke-test the HTTP ingress:
+
+```bash
+# Inspect container status and health
 docker compose ps
 
 # Follow worker logs
@@ -295,6 +302,24 @@ To stop containers and clean up:
 
 ```bash
 docker compose down
+```
+
+### Cloud / Production (`docker-compose.prod.yml` — Docker Swarm)
+
+`docker-compose.prod.yml` uses the prebuilt registry image (`ghcr.io/shba007/iiitemplate:latest`), `expose:` only (no host ports), and isolates `caller-worker` on an internal `back-tier` overlay network while attaching `engine` to both `front-tier` and `back-tier`.
+
+Because Docker Swarm ignores `.env` and `depends_on`, export `.env` into your shell before deploying:
+
+```bash
+set -a; source .env; set +a
+docker stack deploy -c docker-compose.prod.yml iii-template
+```
+
+### Validate Compose Files
+
+```bash
+docker compose --env-file .env.example config --quiet
+docker compose --env-file .env.example -f docker-compose.prod.yml config --quiet
 ```
 
 ---

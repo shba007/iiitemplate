@@ -1,0 +1,57 @@
+services:
+  engine:
+    image: iiidev/iii:0.28.0
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - engine_data:/data
+    command: ['--config', '/app/config.yaml', '--no-update-check']
+    expose:
+      - '49134' # Engine WebSocket (SDK worker connections)
+      - '3111' # HTTP Ingress
+      - '3113' # Web Console
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 49134 || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - front-tier
+      - back-tier
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+
+  caller-worker:
+    image: ghcr.io/shba007/iiitemplate:latest
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      III_URL: ${III_URL}
+    healthcheck:
+      test: ['CMD', 'bun', '-e', "fetch('http://engine:3111/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - back-tier
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+
+volumes:
+  engine_data:
+
+networks:
+  front-tier:
+    driver: overlay
+  back-tier:
+    driver: overlay
+    internal: true
