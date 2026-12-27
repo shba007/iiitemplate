@@ -1,4 +1,3 @@
-# config.yaml
 workers:
   - name: configuration
     config:

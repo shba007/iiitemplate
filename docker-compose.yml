@@ -4,9 +4,9 @@ services:
     image: iiidev/iii:0.28.0
     restart: on-failure:3
     ports:
-      - '49134:49134' # Engine WebSocket (SDK worker connections)
-      - '3111:3111' # HTTP Ingress
-      - '3113:3113' # Web Console
+      - '49134:49134'
+      - '3111:3111'
+      - '3113:3113'
     volumes:
       - ./config.yaml:/app/config.yaml:ro
       - engine_data:/data

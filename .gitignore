@@ -31,7 +31,6 @@ coverage/
 # Caches & Tooling
 .fallow/
 .npm/
-.eslintcache
 
 # IDE & OS
 .vscode/

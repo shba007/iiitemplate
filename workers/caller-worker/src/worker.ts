@@ -13,9 +13,6 @@ const addPayloadSchema = z.object({
   b: z.number().finite(),
 })
 
-// ==========================================
-// 1. Health Check
-// ==========================================
 worker.registerFunction('api::health', async () => {
   return {
     status_code: 200,
@@ -40,9 +37,6 @@ worker.observe(
   'api::health'
 )
 
-// ==========================================
-// 2. Math Add Endpoint & Function
-// ==========================================
 worker.registerFunction('math::add', async (payload: { a: number; b: number }) => {
   logger.info('Executing math::add', payload)
   const { a, b } = addPayloadSchema.parse(payload)

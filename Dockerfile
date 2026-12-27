@@ -2,11 +2,9 @@ FROM oven/bun:1.4-alpine AS runner
 
 WORKDIR /app
 
-# Copy worker definition and install dependencies deterministically
 COPY --chown=bun:bun workers/caller-worker/package.json workers/caller-worker/bun.lock ./
 RUN bun install --frozen-lockfile
 
-# Copy worker source code
 COPY --chown=bun:bun workers/caller-worker/ ./
 
 USER bun
