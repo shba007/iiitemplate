@@ -1,0 +1,8 @@
+containers:
+  http:
+    worker: package://api.workers.iii.dev/http
+    version: '0.23.10'
+    config_name: http
+    config_override:
+      host: 0.0.0.0
+      port: 3111

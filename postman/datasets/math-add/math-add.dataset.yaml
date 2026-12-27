@@ -1,0 +1,21 @@
+type: dataset
+name: 'Math Add'
+id: d31c62e6-edae-4261-9282-feb741154609
+description: 'Inputs and expected results for POST /math/add'
+data_dir: .resources
+sources:
+  - from: embedded_datasource
+    datasource:
+      name: cases
+      id: a2a48249-0f3e-418c-b7fd-70db633b17a9
+      format: csv
+      source_type: static
+      location:
+        type: local_filesystem
+        value: .resources/cases.csv
+views:
+  - from: embedded_view
+    view:
+      name: All Cases
+      id: 2cc53600-e37b-4777-8de6-7372647ebb34
+      query: SELECT label, a, b, expected_status, expected_result FROM cases

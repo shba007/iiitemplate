@@ -9,7 +9,7 @@ A reusable guideline for migrating projects from `env_file:` / hardcoded compose
 > - **Enforce strict rules:**
 >   1. Remove all `env_file:` entries and `:-fallback` defaults from both Compose files; map every required variable explicitly under `environment:` using `${VAR}`.
 >   2. Keep `docker-compose.yml` for **local build & test** (everything must reference **local** targets: `build: .` instead of a remote registry image, local `ports:` for `localhost:<port>`, local named volumes/bind mounts instead of server paths like `/root/...`, and local env values). Keep `docker-compose.prod.yml` for **cloud / production** (Docker Swarm, prebuilt registry image, `expose:` only, overlay networks).
->   3. Add a dedicated `healthcheck` to every service (`app` probing `/api/health`; DB services using their readiness command if present).
+>   3. Add a dedicated `healthcheck` to every service that probes the service **itself** (e.g., `app` probing `http://127.0.0.1:3000/api/health`; DB services using their readiness command like `pg_isready`). For non-HTTP worker containers routed through a broker/engine, document why the probe targets the broker or use a local process check.
 >   4. Keep `Dockerfile` non-root with `--chown` on copied build output and a matching `HEALTHCHECK`.
 > - **Verify before finishing:** run `docker compose --env-file .env.example config --quiet` and `docker compose --env-file .env.example -f docker-compose.prod.yml config --quiet`.
 

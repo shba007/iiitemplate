@@ -1,0 +1,7 @@
+name: Production
+values:
+  - key: base_url
+    value: https://iiitemplate.example.com
+    enabled: true
+    type: default
+    description: Cloud Docker stack from docker-compose.prod.yml; replace the placeholder with the deployed URL

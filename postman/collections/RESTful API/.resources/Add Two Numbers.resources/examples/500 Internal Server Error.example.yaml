@@ -1,0 +1,33 @@
+$kind: http-example
+name: 500 Internal Server Error
+request:
+  method: POST
+  url: '{{base_url}}/math/add'
+  headers:
+    - key: Accept
+      value: application/json
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |
+      {
+        "a": 10,
+        "b": 20
+      }
+response:
+  statusCode: 500
+  statusText: Internal Server Error
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |
+      {
+        "error": {
+          "code": "invocation_failed",
+          "error_id": "1661dc891501",
+          "message": "boom"
+        }
+      }

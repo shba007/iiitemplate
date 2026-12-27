@@ -1,0 +1,29 @@
+$kind: http-example
+name: 400 Bad Request
+request:
+  method: POST
+  url: '{{base_url}}/math/add'
+  headers:
+    - key: Accept
+      value: application/json
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |
+      {
+        "a": "ten",
+        "b": 20
+      }
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |
+      {
+        "error": "Payload must contain finite numbers \"a\" and \"b\""
+      }

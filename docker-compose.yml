@@ -5,18 +5,38 @@ services:
     restart: on-failure:3
     ports:
       - '49134:49134'
-      - '3111:3111'
       - '3113:3113'
     volumes:
       - ./config.yaml:/app/config.yaml:ro
       - engine_data:/data
     command: ['--config', '/app/config.yaml', '--no-update-check']
     healthcheck:
-      test: ['CMD-SHELL', 'nc -z 127.0.0.1 49134 || exit 1']
+      test: ['CMD', '/app/iii', 'call', 'engine::health::check']
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
+
+  http:
+    image: iiidev/iii:0.28.0
+    restart: on-failure:3
+    environment:
+      III_COMPOSE_STATE_DIR: /data/compose
+    volumes:
+      - ./worker-compose.yaml:/data/worker-compose.yaml:ro
+      - http_data:/data
+    command: ['compose', '--engine', 'ws://engine:49134', '--up', '--file', '/data/worker-compose.yaml']
+    depends_on:
+      engine:
+        condition: service_healthy
+    ports:
+      - '3111:3111'
+    healthcheck:
+      test: ['CMD', '/app/iii', 'call', '--engine', 'ws://engine:49134', 'http::configuration-id']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   caller-worker:
     build:
@@ -30,7 +50,7 @@ services:
       engine:
         condition: service_healthy
     healthcheck:
-      test: ['CMD', 'bun', '-e', "fetch('http://engine:3111/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ['CMD', 'bun', '-e', "fetch('http://http:3111/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -38,3 +58,4 @@ services:
 
 volumes:
   engine_data:
+  http_data:

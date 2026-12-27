@@ -56,7 +56,8 @@ A template for building and orchestrating distributed backend services using the
 
    | Target      | Command              | Endpoint / Output                              |
    | :---------- | :------------------- | :--------------------------------------------- |
-   | iii Engine  | `bun run dev`        | WebSocket `:49134`, HTTP ingress `:3111`       |
+   | iii Engine  | `bun run dev`        | WebSocket `:49134`                             |
+   | HTTP Worker | `bun run dev:http`   | HTTP ingress `:3111` (`worker-compose.yaml`)   |
    | Web Console | `bun run console`    | `http://localhost:3113`                        |
    | Worker      | `bun run worker:dev` | Connects to `ws://127.0.0.1:49134` with reload |
 
@@ -85,7 +86,7 @@ A template for building and orchestrating distributed backend services using the
 | Port    | Protocol  | Service               | Description                                                                        |
 | :------ | :-------- | :-------------------- | :--------------------------------------------------------------------------------- |
 | `49134` | WebSocket | Engine Worker Manager | Bi-directional worker connection, registration, and RPC dispatch (`config.yaml`).  |
-| `3111`  | HTTP      | Ingress Gateway       | Ingress endpoint router for external HTTP triggers.                                |
+| `3111`  | HTTP      | HTTP Worker           | Ingress endpoint router for external HTTP triggers (`worker-compose.yaml`).        |
 | `3113`  | HTTP / WS | Developer Web Console | Visual UI for inspecting connected workers, registered functions, traces, metrics. |
 
 ---
@@ -187,8 +188,8 @@ docker compose --env-file .env.example -f docker-compose.prod.yml config --quiet
 
 - **Non-root runner:** `Dockerfile` runs as `USER bun` with `--chown=bun:bun` and includes a matching `HEALTHCHECK`.
 - **Explicit env mapping:** Neither Compose file uses `env_file:` or `:-fallback` defaults; all variables map explicitly via `${VAR}`.
-- **Network isolation:** `docker-compose.prod.yml` uses the prebuilt `ghcr.io/shba007/iiitemplate:latest` image, `expose:` only, and isolates `caller-worker` on an internal `back-tier` overlay network while attaching `engine` to both `front-tier` and `back-tier`.
-- **Dedicated healthchecks:** `engine` checks TCP port `49134` and `caller-worker` probes `http://engine:3111/health`.
+- **Network isolation:** `docker-compose.prod.yml` uses the prebuilt `ghcr.io/shba007/iiitemplate:latest` image, `expose:` only, and isolates `caller-worker` on an internal `back-tier` overlay network while attaching `engine` and `http` to both `front-tier` and `back-tier`.
+- **Dedicated healthchecks:** `engine` calls `engine::health::check`, `http` confirms its worker is registered, and `caller-worker` probes `http://http:3111/health`.
 
 ---
 

@@ -1,0 +1,36 @@
+$kind: http-request
+name: Add Two Numbers
+method: POST
+url: '{{base_url}}/math/add'
+order: 2000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |
+    {
+      "a": {{a}},
+      "b": {{b}}
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      const label = pm.iterationData.get("label") ?? "default input";
+      const expectedStatus = Number(pm.iterationData.get("expected_status") ?? 200);
+      const expectedResult = Number(pm.iterationData.get("expected_result") ?? 30);
+      pm.test(`${label}: status code is ${expectedStatus}`, function () {
+        pm.response.to.have.status(expectedStatus);
+      });
+      pm.test(`${label}: returns the expected body`, function () {
+        const body = pm.response.json();
+        if (expectedStatus === 200) {
+          pm.expect(body.result).to.be.closeTo(expectedResult, 1e-9);
+        } else {
+          pm.expect(body.error).to.be.a("string").and.not.empty;
+        }
+      });
+examples: ./.resources/Add Two Numbers.resources/examples

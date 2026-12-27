@@ -1,0 +1,23 @@
+$kind: http-example
+name: 200 OK
+request:
+  method: GET
+  url: '{{base_url}}/health'
+  headers:
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |
+      {
+        "status": "OK",
+        "timestamp": "2026-12-27T10:36:54.966Z",
+        "node": "0ca3afde13f3",
+        "uptime": 1.254086617
+      }

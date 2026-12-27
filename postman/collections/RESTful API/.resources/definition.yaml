@@ -1,0 +1,10 @@
+$kind: collection
+name: RESTful API
+description: HTTP routes served through the iii engine ingress for iiitemplate.
+variables:
+  - key: base_url
+    value: http://localhost:3111
+  - key: a
+    value: '10'
+  - key: b
+    value: '20'

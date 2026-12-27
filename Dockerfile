@@ -10,6 +10,6 @@ COPY --chown=bun:bun workers/caller-worker/ ./
 USER bun
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ["bun", "-e", "const host = process.env.III_URL ? new URL(process.env.III_URL).hostname : '127.0.0.1'; fetch(`http://${host}:3111/health`).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  CMD ["bun", "-e", "fetch('http://http:3111/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
 CMD ["bun", "run", "src/worker.ts"]

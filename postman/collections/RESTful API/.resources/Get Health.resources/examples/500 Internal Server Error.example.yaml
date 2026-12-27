@@ -1,0 +1,24 @@
+$kind: http-example
+name: 500 Internal Server Error
+request:
+  method: GET
+  url: '{{base_url}}/health'
+  headers:
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 500
+  statusText: Internal Server Error
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |
+      {
+        "error": {
+          "code": "invocation_failed",
+          "error_id": "1661dc891501",
+          "message": "boom"
+        }
+      }

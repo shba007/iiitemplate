@@ -1,0 +1,166 @@
+openapi: 3.1.0
+info:
+  title: RESTful API
+  version: 0.1.2
+  description: HTTP routes served through the iii engine ingress for iiitemplate.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:3111
+    description: Development (bun run dev) or Stage (local Docker)
+tags:
+  - name: Health
+    description: Service status.
+  - name: Math
+    description: Arithmetic delegated to internal worker functions.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Get Health
+      description: Returns the service status, current time, serving node, and worker uptime.
+      tags:
+        - Health
+      security: []
+      responses:
+        '200':
+          description: The worker is running.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: OK
+                timestamp: '2026-12-27T10:36:54.966Z'
+                node: 0ca3afde13f3
+                uptime: 1.254086617
+        '500':
+          description: The worker function failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngineError'
+              example:
+                error:
+                  code: invocation_failed
+                  error_id: 1661dc891501
+                  message: boom
+  /math/add:
+    post:
+      operationId: addTwoNumbers
+      summary: Add Two Numbers
+      description: Validates both numbers and returns their sum.
+      tags:
+        - Math
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRequest'
+            example:
+              a: 10
+              b: 20
+      responses:
+        '200':
+          description: The sum of both numbers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddResult'
+              example:
+                a: 10
+                b: 20
+                result: 30
+        '400':
+          description: A number is missing or is not a finite number.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Payload must contain finite numbers "a" and "b"
+        '500':
+          description: The worker function failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngineError'
+              example:
+                error:
+                  code: invocation_failed
+                  error_id: 1661dc891501
+                  message: boom
+components:
+  schemas:
+    Health:
+      type: object
+      required:
+        - status
+        - timestamp
+        - node
+        - uptime
+      properties:
+        status:
+          type: string
+          const: OK
+        timestamp:
+          type: string
+          format: date-time
+        node:
+          type: string
+          description: Host name of the serving worker, or "local-node".
+        uptime:
+          type: number
+          description: Worker uptime in seconds.
+    AddRequest:
+      type: object
+      required:
+        - a
+        - b
+      properties:
+        a:
+          type: number
+        b:
+          type: number
+    AddResult:
+      type: object
+      required:
+        - a
+        - b
+        - result
+      properties:
+        a:
+          type: number
+        b:
+          type: number
+        result:
+          type: number
+          description: The sum of a and b.
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+    EngineError:
+      type: object
+      description: Error raised by the iii HTTP worker instead of the function.
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+            error_id:
+              type: string
+            message:
+              type: string

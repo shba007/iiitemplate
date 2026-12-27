@@ -1,0 +1,23 @@
+$kind: http-request
+name: Get Health
+method: GET
+url: '{{base_url}}/health'
+order: 1000
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Returns OK health payload", function () {
+        const body = pm.response.json();
+        pm.expect(body.status).to.eql("OK");
+        pm.expect(new Date(body.timestamp).getTime()).to.be.a("number").and.not.NaN;
+        pm.expect(body.node).to.be.a("string");
+        pm.expect(body.uptime).to.be.a("number");
+      });
+examples: ./.resources/Get Health.resources/examples

@@ -37,3 +37,7 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# Postman Dataset Engine
+postman/datasets/**/.resources/**/*.db

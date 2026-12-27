@@ -1,0 +1,7 @@
+name: Stage
+values:
+  - key: base_url
+    value: http://localhost:3111
+    enabled: true
+    type: default
+    description: Local Docker stack from docker-compose.yml

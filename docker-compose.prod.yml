@@ -7,10 +7,9 @@ services:
     command: ['--config', '/app/config.yaml', '--no-update-check']
     expose:
       - '49134'
-      - '3111'
       - '3113'
     healthcheck:
-      test: ['CMD-SHELL', 'nc -z 127.0.0.1 49134 || exit 1']
+      test: ['CMD', '/app/iii', 'call', 'engine::health::check']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,14 +26,41 @@ services:
         condition: on-failure
         max_attempts: 3
 
+  http:
+    image: iiidev/iii:0.28.0
+    environment:
+      III_COMPOSE_STATE_DIR: /data/compose
+    volumes:
+      - ./worker-compose.yaml:/data/worker-compose.yaml:ro
+      - http_data:/data
+    command: ['compose', '--engine', 'ws://engine:49134', '--up', '--file', '/data/worker-compose.yaml']
+    expose:
+      - '3111'
+    healthcheck:
+      test: ['CMD', '/app/iii', 'call', '--engine', 'ws://engine:49134', 'http::configuration-id']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - front-tier
+      - back-tier
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+
   caller-worker:
     image: ghcr.io/shba007/iiitemplate:latest
     environment:
       NODE_ENV: ${NODE_ENV}
       III_URL: ${III_URL}
-    # With replicas > 1, confirms at least one healthy replica is reachable via engine
+    # With replicas > 1, confirms at least one healthy replica is reachable via http
     healthcheck:
-      test: ['CMD', 'bun', '-e', "fetch('http://engine:3111/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ['CMD', 'bun', '-e', "fetch('http://http:3111/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -49,6 +75,7 @@ services:
 
 volumes:
   engine_data:
+  http_data:
 
 networks:
   front-tier:

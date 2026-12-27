@@ -1,0 +1,7 @@
+name: Development
+values:
+  - key: base_url
+    value: http://localhost:3111
+    enabled: true
+    type: default
+    description: iii engine started with bun run dev, plus bun run dev:http and bun run worker:dev

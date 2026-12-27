@@ -1,0 +1,9 @@
+label,a,b,expected_status,expected_result
+positive integers,10,20,200,30
+negative number,-5,3,200,-2
+zeros,0,0,200,0
+decimals,0.1,0.2,200,0.3
+large numbers,1000000000,2000000000,200,3000000000
+text instead of number,"""ten""",20,400,
+null value,10,null,400,
+boolean value,true,20,400,
